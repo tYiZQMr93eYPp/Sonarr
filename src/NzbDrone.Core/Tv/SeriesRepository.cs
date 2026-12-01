@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Tv
         Series FindByTvdbId(int tvdbId);
         Series FindByTvRageId(int tvRageId);
         Series FindByImdbId(string imdbId);
+        Series FindByTmdbId(int tmdbId);
         Series FindByPath(string path);
         List<int> AllSeriesTvdbIds();
         Dictionary<int, string> AllSeriesPaths();
@@ -77,6 +78,14 @@ namespace NzbDrone.Core.Tv
         public Series FindByImdbId(string imdbId)
         {
             return Query(s => s.ImdbId == imdbId).SingleOrDefault();
+        }
+
+        public Series FindByTmdbId(int tmdbId)
+        {
+            var matches = Query(s => s.TmdbId == tmdbId).ToList();
+
+            // TMDb IDs are not unique in the database, an ambiguous match is no match
+            return matches.Count == 1 ? matches[0] : null;
         }
 
         public Series FindByPath(string path)
